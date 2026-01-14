@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AzureDataPlatform.Core/AzureDataPlatform.Core.csproj" />
+  <Project Path="AzureDataPlatform/AzureDataPlatform.csproj" Id="b53d4ed8-1dce-408c-8245-b578083055ff" />
+</Solution>
