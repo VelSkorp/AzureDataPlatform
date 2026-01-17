@@ -3,18 +3,11 @@ using Microsoft.Extensions.Logging;
 
 namespace AzureDataPlatform.Core
 {
-	public sealed class IngestionPipeline<T>
+	public sealed class IngestionPipeline<T>(IDataSource source, IDataIngestor<T> ingestor, ILogger<IngestionPipeline<T>> logger)
 	{
-		private readonly IDataSource _source;
-		private readonly IDataIngestor<T> _ingestor;
-		private readonly ILogger<IngestionPipeline<T>> _logger;
-
-		public IngestionPipeline(IDataSource source, IDataIngestor<T> ingestor, ILogger<IngestionPipeline<T>> logger)
-		{
-			_source = source;
-			_ingestor = ingestor;
-			_logger = logger;
-		}
+		private readonly IDataSource _source = source;
+		private readonly IDataIngestor<T> _ingestor = ingestor;
+		private readonly ILogger<IngestionPipeline<T>> _logger = logger;
 
 		public async IAsyncEnumerable<T> ExecuteAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
 		{

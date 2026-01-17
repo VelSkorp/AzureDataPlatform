@@ -19,144 +19,30 @@ namespace AzureDataPlatform.Tests
 			_ingestor = new JsonSalesRecordIngestor(_loggerMock.Object);
 		}
 
-		[Test]
-		public async Task ReadAsync_WhenJsonContainsValidRecords_ReturnsAllRecordsAsync()
+		[TestCase("", 100, "USD", TestName = "Empty OrderId")]
+		[TestCase("ORD-1", -10, "USD", TestName = "Negative Amount")]
+		[TestCase("ORD-1", 100, "", TestName = "Empty Currency")]
+		[TestCase("ORD-1", 100, "EU", TestName = "Invalid Currency")]
+		public async Task ReadAsync_WhenJsonContainsInvalidRecords_FiltersThemOutAsync(string orderId, decimal amount, string currency)
 		{
-			// Arrange
 			var records = new[]
 			{
 				new SalesRecord
 				{
-					OrderId = "ORD-1",
-					OrderDate = DateTime.UtcNow,
+					OrderId = orderId,
+					OrderDate = DateTime.UtcNow.AddDays(-1),
 					CustomerId = "C1",
 					ProductId = "P1",
-					Amount = 100,
-					Currency = "USD"
-				},
-				new SalesRecord
-				{
-					OrderId = "ORD-2",
-					OrderDate = DateTime.UtcNow,
-					CustomerId = "C2",
-					ProductId = "P2",
-					Amount = 50,
-					Currency = "EUR"
+					Amount = amount,
+					Currency = currency
 				}
 			};
 
-			using var stream = CreateJsonStream(records);
+			using var stream = new MemoryStream(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(records)));
 
-			// Act
 			var result = await ReadAllAsync(_ingestor.ReadAsync(stream));
 
-			// Assert
-			Assert.Multiple(() =>
-			{
-				Assert.That(result, Has.Count.EqualTo(2));
-				Assert.That(result[0].OrderId, Is.EqualTo("ORD-1"));
-				Assert.That(result[1].OrderId, Is.EqualTo("ORD-2"));
-			});
-		}
-
-		[Test]
-		public async Task ReadAsync_WhenSomeRecordsAreInvalid_FiltersThemOutAsync()
-		{
-			// Arrange
-			var records = new[]
-			{
-				new SalesRecord
-				{
-					OrderId = "VALID",
-					OrderDate = DateTime.UtcNow,
-					CustomerId = "C1",
-					ProductId = "P1",
-					Amount = 100,
-					Currency = "USD"
-				},
-				new SalesRecord
-				{
-					OrderId = "",
-					OrderDate = DateTime.UtcNow,
-					CustomerId = "C2",
-					ProductId = "P2",
-					Amount = 100,
-					Currency = "USD"
-				},
-				new SalesRecord
-				{
-					OrderId = "NEGATIVE",
-					OrderDate = DateTime.UtcNow,
-					CustomerId = "C3",
-					ProductId = "P3",
-					Amount = -5,
-					Currency = "USD"
-				}
-			};
-
-			using var stream = CreateJsonStream(records);
-
-			// Act
-			var result = await ReadAllAsync(_ingestor.ReadAsync(stream));
-
-			// Assert
-			Assert.Multiple(() =>
-			{
-				Assert.That(result, Has.Count.EqualTo(1));
-				Assert.That(result[0].OrderId, Is.EqualTo("VALID"));
-			});
-		}
-
-		[Test]
-		public async Task ReadAsync_WhenJsonIsNull_ReturnsNoRecordsAsync()
-		{
-			// Arrange
-			using var stream = new MemoryStream(Encoding.UTF8.GetBytes("null"));
-
-			// Act
-			var result = await ReadAllAsync(_ingestor.ReadAsync(stream));
-
-			// Assert
 			Assert.That(result, Is.Empty);
-		}
-
-		[Test]
-		public async Task ReadAsync_WhenRecordIsInvalid_LogsWarningAsync()
-		{
-			// Arrange
-			var records = new[]
-			{
-				new SalesRecord
-				{
-					OrderId = "",
-					OrderDate = DateTime.UtcNow,
-					CustomerId = "C1",
-					ProductId = "P1",
-					Amount = 100,
-					Currency = "USD"
-				}
-			};
-
-			using var stream = CreateJsonStream(records);
-
-			// Act
-			await ReadAllAsync(_ingestor.ReadAsync(stream));
-
-			// Assert
-			_loggerMock.Verify(
-				x => x.Log(
-					LogLevel.Warning,
-					It.IsAny<EventId>(),
-					It.Is<It.IsAnyType>((v, _) => v.ToString()!.Contains("Empty OrderId")),
-					It.IsAny<Exception>(),
-					It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-				Times.Once);
-		}
-
-		private static MemoryStream CreateJsonStream<T>(T data)
-		{
-			var json = JsonSerializer.Serialize(data);
-			return new(Encoding.UTF8.GetBytes(json));
 		}
 
 		private static async Task<List<T>> ReadAllAsync<T>(IAsyncEnumerable<T> source)

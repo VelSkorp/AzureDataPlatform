@@ -1,17 +1,11 @@
 ﻿namespace AzureDataPlatform.Core
 {
-	public sealed class HttpDataSource : IDataSource
+	public sealed class HttpDataSource(HttpClient httpClient, string url) : IDataSource
 	{
 		public string SourceName => _url;
 
-		private readonly HttpClient _httpClient;
-		private readonly string _url;
-
-		public HttpDataSource(HttpClient httpClient, string url)
-		{
-			_httpClient = httpClient;
-			_url = url;
-		}
+		private readonly HttpClient _httpClient = httpClient;
+		private readonly string _url = url;
 
 		public async Task<Stream> OpenAsync(CancellationToken cancellationToken = default)
 		{

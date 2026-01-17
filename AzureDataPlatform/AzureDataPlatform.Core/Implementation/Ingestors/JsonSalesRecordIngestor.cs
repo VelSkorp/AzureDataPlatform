@@ -4,30 +4,15 @@ using Microsoft.Extensions.Logging;
 
 namespace AzureDataPlatform.Core
 {
-	public sealed class JsonSalesRecordIngestor : IDataIngestor<SalesRecord>
+	public sealed class JsonSalesRecordIngestor(ILogger<JsonSalesRecordIngestor> logger) : BaseSalesRecordIngestor(logger), IDataIngestor<SalesRecord>
 	{
-		private readonly ILogger<JsonSalesRecordIngestor> _logger;
-
-		public JsonSalesRecordIngestor(ILogger<JsonSalesRecordIngestor> logger)
-		{
-			_logger = logger;
-		}
-
 		public async IAsyncEnumerable<SalesRecord> ReadAsync(Stream source, [EnumeratorCancellation] CancellationToken cancellationToken = default)
 		{
-			var records = await JsonSerializer.DeserializeAsync<List<SalesRecord>>(source, cancellationToken: cancellationToken);
+			var records = await JsonSerializer.DeserializeAsync<IAsyncEnumerable<SalesRecord>>(source, cancellationToken: cancellationToken);
 
-			if (records is null)
+			await foreach (var record in YieldValidRecordsAsync(records, cancellationToken))
 			{
-				yield break;
-			}
-
-			foreach (var record in records)
-			{
-				if (RecordValidation.IsValid(record, _logger))
-				{
-					yield return record;
-				}
+				yield return record;
 			}
 		}
 	}

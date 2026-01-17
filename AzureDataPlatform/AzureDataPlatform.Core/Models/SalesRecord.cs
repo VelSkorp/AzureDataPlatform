@@ -1,6 +1,6 @@
 ﻿namespace AzureDataPlatform.Core
 {
-	public sealed class SalesRecord
+	public sealed record SalesRecord
 	{
 		public required string OrderId { get; init; }
 		public required DateTime OrderDate { get; init; }

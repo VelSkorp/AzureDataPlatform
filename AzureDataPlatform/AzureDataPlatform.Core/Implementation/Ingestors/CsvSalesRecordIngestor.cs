@@ -6,19 +6,11 @@ using Microsoft.Extensions.Logging;
 
 namespace AzureDataPlatform.Core
 {
-	public sealed class CsvSalesRecordIngestor : IDataIngestor<SalesRecord>
+	public sealed class CsvSalesRecordIngestor(ILogger<CsvSalesRecordIngestor> logger) : BaseSalesRecordIngestor(logger), IDataIngestor<SalesRecord>
 	{
-		private readonly ILogger<CsvSalesRecordIngestor> _logger;
-
-		public CsvSalesRecordIngestor(ILogger<CsvSalesRecordIngestor> logger)
-		{
-			_logger = logger;
-		}
-
 		public async IAsyncEnumerable<SalesRecord> ReadAsync(Stream source, [EnumeratorCancellation] CancellationToken cancellationToken = default)
 		{
 			using var reader = new StreamReader(source);
-
 			using var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture)
 			{
 				HasHeaderRecord = true,
@@ -34,12 +26,9 @@ namespace AzureDataPlatform.Core
 				}
 			});
 
-			await foreach (var record in csv.GetRecordsAsync<SalesRecord>(cancellationToken))
+			await foreach (var record in YieldValidRecordsAsync(csv.GetRecordsAsync<SalesRecord>(cancellationToken), cancellationToken))
 			{
-				if (RecordValidation.IsValid(record, _logger))
-				{
-					yield return record;
-				}
+				yield return record;
 			}
 		}
 	}
