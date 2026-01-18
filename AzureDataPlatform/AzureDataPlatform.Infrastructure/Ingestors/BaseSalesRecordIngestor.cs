@@ -1,7 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
+using AzureDataPlatform.Core;
 using Microsoft.Extensions.Logging;
 
-namespace AzureDataPlatform.Core
+namespace AzureDataPlatform.Infrastructure
 {
 	public class BaseSalesRecordIngestor
 	{

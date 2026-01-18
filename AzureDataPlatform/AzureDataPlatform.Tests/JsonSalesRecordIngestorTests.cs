@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
 using AzureDataPlatform.Core;
+using AzureDataPlatform.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Moq;
 

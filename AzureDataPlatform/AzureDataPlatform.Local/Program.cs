@@ -1,4 +1,5 @@
 ﻿using AzureDataPlatform.Core;
+using AzureDataPlatform.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 

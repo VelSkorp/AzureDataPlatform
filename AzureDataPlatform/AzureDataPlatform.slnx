@@ -1,5 +1,7 @@
 <Solution>
+  <Project Path="AzureDataPlatform.ApiClient/AzureDataPlatform.ApiClient.csproj" Id="d5c9d792-281f-43a8-8016-e3f123e611a0" />
   <Project Path="AzureDataPlatform.Core/AzureDataPlatform.Core.csproj" />
+  <Project Path="AzureDataPlatform.Infrastructure/AzureDataPlatform.Infrastructure.csproj" Id="580d690d-ce7f-494e-ade8-c947d79f8251" />
   <Project Path="AzureDataPlatform.Local/AzureDataPlatform.Local.csproj" />
   <Project Path="AzureDataPlatform.Tests/AzureDataPlatform.Tests.csproj" Id="b3a56017-3946-475b-b856-254abbb0e106" />
 </Solution>

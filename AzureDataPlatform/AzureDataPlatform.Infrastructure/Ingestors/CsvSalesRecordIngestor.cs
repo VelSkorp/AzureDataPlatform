@@ -1,10 +1,11 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
+using AzureDataPlatform.Core;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace AzureDataPlatform.Core
+namespace AzureDataPlatform.Infrastructure
 {
 	public sealed class CsvSalesRecordIngestor(ILogger<CsvSalesRecordIngestor> logger) : BaseSalesRecordIngestor(logger), IDataIngestor<SalesRecord>
 	{

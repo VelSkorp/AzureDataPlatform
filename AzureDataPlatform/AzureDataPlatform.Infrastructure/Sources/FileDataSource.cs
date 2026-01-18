@@ -1,4 +1,6 @@
-﻿namespace AzureDataPlatform.Core
+﻿using AzureDataPlatform.Core;
+
+namespace AzureDataPlatform.Infrastructure
 {
 	public sealed class FileDataSource(string path) : IDataSource
 	{

@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using AzureDataPlatform.Core;
+using AzureDataPlatform.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Moq;
 
