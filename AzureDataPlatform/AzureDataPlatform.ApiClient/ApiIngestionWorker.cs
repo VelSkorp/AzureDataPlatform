@@ -12,7 +12,7 @@ namespace AzureDataPlatform.ApiClient
 		{
 			_logger.LogInformation("API ingestion worker started.");
 
-			var httpClient = _httpClientFactory.CreateClient();
+			var httpClient = _httpClientFactory.CreateClient("ApiClient");
 			var source = new HttpDataSource(httpClient, "https://api.example.com/sales");
 
 			var ingestorLogger = LoggerFactory.Create(builder => builder.AddConsole())
