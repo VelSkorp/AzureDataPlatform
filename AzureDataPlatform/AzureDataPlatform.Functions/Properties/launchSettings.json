@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "AzureDataPlatform.Functions": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7289"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "containerRunArguments": "--init",
+      "httpPort": 32485,
+      "useSSL": false
+    }
+  }
+}
